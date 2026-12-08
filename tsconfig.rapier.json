@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "rootDir": "node_modules/@dimforge/rapier3d",
+    "outDir": "node_modules/@dimforge/rapier3d"
+  },
+  "tsc-alias": {
+    "resolveFullPaths": true
+  }
+}

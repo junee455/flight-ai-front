@@ -1,0 +1,30 @@
+input {
+  background-color: transparent;
+  color: white;
+  border: none;
+  outline: none;
+
+  padding: 4px;
+
+  box-shadow: 0 -1px grey inset;
+
+  &:focus {
+    box-shadow: 0 -1px white inset;
+  }
+}
+
+button {
+  background-color: #111;
+  color: white;
+  outline: none;
+  border: none;
+
+  padding: 4px 8px;
+  border-radius: 2px;
+
+  cursor: pointer;
+
+  &.highlight {
+    box-shadow: 0 0 0 1px white inset;
+  }
+}
