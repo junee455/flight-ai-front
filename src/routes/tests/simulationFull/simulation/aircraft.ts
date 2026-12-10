@@ -4,6 +4,7 @@ import type { Vector3 } from '#lib/math/3d/types.ts';
 import { Bullet, spawnBullet } from './bullet';
 import { DI } from '../DI';
 import { ARigidBody } from './rigidBody';
+import RAPIER from '@dimforge/rapier3d-compat';
 
 export class Aircraft extends ARigidBody {
 	readonly shotsPerSecond = 3;
@@ -55,7 +56,7 @@ export class Aircraft extends ARigidBody {
 
 	constructor(initialPosition?: THREE.Vector3) {
 		super();
-		const { RAPIER, simulation } = DI();
+		const { simulation } = DI();
 
 		const rigidBodyDescription = RAPIER.RigidBodyDesc.dynamic();
 

@@ -1,9 +1,7 @@
 import * as THREE from 'three';
 import { ARigidBody } from './rigidBody';
 import { DI } from '../DI';
-
-type RigidBodyDesc = import('@dimforge/rapier3d').RigidBodyDesc;
-type RigidBody = import('@dimforge/rapier3d').RigidBody;
+import RAPIER from '@dimforge/rapier3d-compat';
 
 const bulletGeometry = new THREE.BoxGeometry(0.1, 0.1, 0.3);
 
@@ -16,7 +14,7 @@ export function spawnBullet() {
 }
 
 export class Bullet extends ARigidBody {
-	bodyDescription: RigidBodyDesc;
+	bodyDescription: RAPIER.RigidBodyDesc;
 
 	scheduledForDestroy = false;
 
@@ -24,8 +22,6 @@ export class Bullet extends ARigidBody {
 
 	constructor(position: THREE.Vector3, rotation: THREE.Quaternion, initialVelocity: THREE.Vector3) {
 		super();
-
-		const { RAPIER } = DI();
 
 		this.bodyDescription = RAPIER.RigidBodyDesc.dynamic();
 
@@ -62,7 +58,7 @@ export class Bullet extends ARigidBody {
 		}, 2000);
 	}
 
-	onCollide(other: RigidBody) {
+	onCollide(other: RAPIER.RigidBody) {
 		this.destroy();
 	}
 

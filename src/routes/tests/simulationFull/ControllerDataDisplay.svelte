@@ -97,6 +97,13 @@ background-color: white;
 `}
 				></p>
 			{/each}
+			<p
+				style={`
+left: 100px;
+bottom: 50px;
+background-color: red;
+`}
+			></p>
 		</div>
 	</div>
 
@@ -112,6 +119,14 @@ background-color: white;
 `}
 				></p>
 			{/each}
+
+			<p
+				style={`
+left: 100px;
+bottom: 50px;
+background-color: red;
+`}
+			></p>
 		</div>
 	</div>
 </div>

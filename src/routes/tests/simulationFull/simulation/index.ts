@@ -1,13 +1,13 @@
+import RAPIER from '@dimforge/rapier3d-compat';
 import { ARigidBody } from './rigidBody';
-
-type TRAPIER = typeof import('@dimforge/rapier3d').default;
+import { AActor } from '../../ws/engine/AActor';
 
 export class Simulation {
-	world: import('@dimforge/rapier3d').World;
+	world: RAPIER.World;
 
-	globalEventQueue: import('@dimforge/rapier3d').EventQueue;
+	globalEventQueue: RAPIER.EventQueue;
 
-	constructor(private RAPIER: TRAPIER) {
+	constructor() {
 		let gravity = { x: 0.0, y: -9.81, z: 0.0 };
 		this.world = new RAPIER.World(gravity);
 		this.world.timestep = 1 / 60;
@@ -29,12 +29,12 @@ export class Simulation {
 			const body1 = this.world.getCollider(id1).parent();
 			const body2 = this.world.getCollider(id2).parent();
 
-			if (body1?.userData instanceof ARigidBody) {
-				body1.userData.onCollide(body2);
+			if (body1?.userData instanceof AActor) {
+				body1.userData.onCollide(body2?.userData as AActor<unknown>);
 			}
 
-			if (body2?.userData instanceof ARigidBody) {
-				body2.userData.onCollide(body1);
+			if (body2?.userData instanceof AActor) {
+				body2.userData.onCollide(body1?.userData as AActor<unknown>);
 			}
 		});
 	}

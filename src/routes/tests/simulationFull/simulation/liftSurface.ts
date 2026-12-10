@@ -1,6 +1,4 @@
-import type { Vector3 } from '#lib/math/3d/types.ts';
-import { v3_add } from '#lib/math/3d/vector3.js';
-import type { RigidBody } from '@dimforge/rapier3d';
+import type { RigidBody } from '@dimforge/rapier3d-compat';
 import * as THREE from 'three';
 
 export type LiftSurface = {

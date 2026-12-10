@@ -1,23 +1,20 @@
 import * as THREE from 'three';
 import type { Simulation } from '../simulation';
+import type RAPIER from '@dimforge/rapier3d-compat';
 
 export type TDIContainer = {
-	RAPIER: typeof import('@dimforge/rapier3d');
 	scene: THREE.Scene;
 	simulation: Simulation;
+	world: RAPIER.World;
 };
 
 let DIContainer: TDIContainer;
 
-export async function initDI(
-	RAPIER: typeof import('@dimforge/rapier3d'),
-	scene: THREE.Scene,
-	simulation: Simulation
-) {
+export async function initDI(scene: THREE.Scene, simulation: Simulation, world: RAPIER.World) {
 	DIContainer = {
-		RAPIER,
 		scene,
-		simulation
+		simulation,
+		world
 	};
 }
 

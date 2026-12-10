@@ -5,6 +5,16 @@ import wasm from 'vite-plugin-wasm';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
+	server: {
+		proxy: {
+			'/api': {
+				target: 'http://localhost:1488',
+				changeOrigin: true,
+				ws: true,
+				rewrite: (path) => path.replace(/^\/api/, '')
+			}
+		}
+	},
 	plugins: [
 		wasm(),
 		sveltekit({

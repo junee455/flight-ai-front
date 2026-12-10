@@ -17,6 +17,7 @@
 	} from './simulation/planeDirectionController';
 	import { PlaneAIController } from './simulation/planeAIController';
 	import ControllerDataDisplay from './ControllerDataDisplay.svelte';
+	import RAPIER from '@dimforge/rapier3d-compat';
 
 	let canvas: HTMLCanvasElement;
 
@@ -31,11 +32,10 @@
 	onMount(async () => {
 		const context = initThree(canvas);
 
-		const RAPIER = await import('@dimforge/rapier3d');
+		await RAPIER.init();
+		const simulation = new Simulation();
 
-		const simulation = new Simulation(RAPIER);
-
-		await initDI(RAPIER, context.scene, simulation);
+		await initDI(context.scene, simulation, simulation.world);
 
 		if (!canvas) {
 			return;
@@ -43,7 +43,7 @@
 
 		const { scene, camera, renderer } = context;
 
-		initTargets(RAPIER, simulation.world, scene);
+		initTargets(simulation.world, scene);
 
 		// sky blue
 		// renderer.setClearColor(new THREE.Color('#87CEEB'));

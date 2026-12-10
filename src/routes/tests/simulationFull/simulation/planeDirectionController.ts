@@ -1,8 +1,9 @@
 import * as THREE from 'three';
-import type { RigidBody } from '@dimforge/rapier3d';
+import type { RigidBody } from '@dimforge/rapier3d-compat';
 import type { Aircraft } from './aircraft';
 import { findRotationBetweenVectors } from '../utils/findRotationBetweenVectors';
 import type { Vector3 } from '#lib/math/3d/types.ts';
+import type { AAircraft } from '../../ws/engine/AAircraft';
 
 export type PlayerControllerData = {
 	desiredDirection: THREE.Vector3Like;
@@ -21,6 +22,9 @@ export class PlaneDirectionController {
 	rollDiff = 0;
 
 	maneuverDiff = 0;
+
+	rollError = 0;
+	pitchError = 0;
 
 	constructor(private aircraft: Aircraft) {
 		this.body = aircraft.rootBody!;
@@ -55,17 +59,33 @@ export class PlaneDirectionController {
 		let pitchInput = 0;
 		let rollInput = 0;
 
-		if (rollRotation.angle < Math.PI * 0.5) {
-			pitchInput = inputSensetivity * pitchDirection * clampSensetivity(maneuverRotatoin.angle);
-		}
-
 		const rollDirection = -Math.sign(rollRotation.axis.dot(planeForwardVector)) || 1;
 
-		rollInput = rollDirection * inputSensetivity * clampSensetivity(rollRotation.angle);
+		rollInput = rollDirection * inputSensetivity * clampSensetivity(rollRotation.angle * 4);
+
+		if (rollRotation.angle < Math.PI * 0.5) {
+			pitchInput =
+				pitchDirection *
+				inputSensetivity *
+				clampSensetivity(maneuverRotatoin.angle + this.pitchError);
+		}
+
+		// if roll is close to 0 or 180deg
+		// if (Math.abs(rollRotation.angle - Math.PI / 2) - Math.PI / 2 < 0.3) {
+		// 	rollInput = 0;
+		// }
+
+		this.rollError += rollRotation.angle;
+
+		this.rollError = this.rollError * rollRotation.angle;
+
+		this.rollDiff = rollRotation.angle;
+
+		this.pitchError += maneuverRotatoin.angle;
+		this.pitchError = this.pitchError * maneuverRotatoin.angle;
 
 		let angles = [pitchInput, 0, rollInput];
 
-		this.rollDiff = rollRotation.angle * rollDirection;
 		this.maneuverDiff = maneuverRotatoin.angle * pitchDirection;
 
 		for (let i = 0; i < 3; i++) {

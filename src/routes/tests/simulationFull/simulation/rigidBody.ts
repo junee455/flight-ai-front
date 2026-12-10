@@ -1,16 +1,15 @@
 import * as THREE from 'three';
 import type { Vector3 } from '#lib/math/3d/types.ts';
-import type { RigidBody } from '@dimforge/rapier3d';
 
-type RRigidBody = import('@dimforge/rapier3d').RigidBody;
+import RAPIER from '@dimforge/rapier3d-compat';
 
 export class RigidBodyUserData {
-	body?: RRigidBody;
+	body?: RAPIER.RigidBody;
 }
 
 export abstract class ARigidBody {
 	rootObject3D?: THREE.Object3D;
-	rootBody?: RigidBody;
+	rootBody?: RAPIER.RigidBody;
 
 	constructor() {}
 
@@ -31,7 +30,7 @@ export abstract class ARigidBody {
 		this.rootObject3D.quaternion.copy(this.rootBody.rotation());
 	}
 
-	onCollide(other: RigidBody | null) {}
+	onCollide(other: RAPIER.RigidBody | null) {}
 
 	step(dt: number) {
 		this.syncWith3dObject();
