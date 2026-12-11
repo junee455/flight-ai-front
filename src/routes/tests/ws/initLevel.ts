@@ -21,7 +21,8 @@ export async function initLevel(canvasEl: HTMLCanvasElement) {
 
 	scene.add(new THREE.DirectionalLight());
 
-	const floor = generateQuadMesh(100, 100);
+	const floor = generateQuadMesh(50, 50);
+	floor.scale.set(4, 4, 4);
 	floor.translateY(1);
 
 	scene.add(floor);

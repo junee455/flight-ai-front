@@ -1,5 +1,6 @@
 import { v2_add, v2_mul, v2_sub, type Vector2 } from '#lib';
 import * as THREE from 'three';
+import { clamp } from 'three/src/math/MathUtils.js';
 
 export type CameraRigOptions = {
 	alwaysDrag?: boolean;
@@ -84,7 +85,7 @@ export class CameraRig {
 
 			const nextPos = [ev.clientX, ev.clientY] as Vector2;
 
-			const dv: Vector2 = [ev.movementX, ev.movementY];
+			const dv: Vector2 = [clamp(ev.movementX, -20, 20), clamp(ev.movementY, -20, 20)];
 
 			draggingPos = nextPos;
 
