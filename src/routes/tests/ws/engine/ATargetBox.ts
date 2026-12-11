@@ -31,7 +31,7 @@ export class ATargetBox extends AActor<RigidBodyReplicationDescriptor> {
 	}
 
 	override destroy(): void {
-		const { scene } = DI();
+		const { scene } = DI().context;
 
 		scene.remove(this.object3D);
 	}

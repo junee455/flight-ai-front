@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { RigidBody } from '@dimforge/rapier3d-compat';
 import type { Vector3 } from '#lib/math/3d/types.ts';
-import type { AAircraft } from '../../ws/engine/AAircraft';
+import type { AAircraft } from '../engine/Aircraft/AAircraft';
 import { findRotationBetweenVectors } from '../../simulationFull/utils/findRotationBetweenVectors';
 
 export type PlayerControllerData = {

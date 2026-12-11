@@ -35,7 +35,7 @@
 		await RAPIER.init();
 		const simulation = new Simulation();
 
-		await initDI(context.scene, simulation, simulation.world);
+		await initDI(context, simulation, simulation.world);
 
 		if (!canvas) {
 			return;

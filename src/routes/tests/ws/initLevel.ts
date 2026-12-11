@@ -15,7 +15,7 @@ export async function initLevel(canvasEl: HTMLCanvasElement) {
 
 	const { camera, scene, canvas } = context;
 
-	await initDI(scene, simulation, simulation.world);
+	await initDI(context, simulation, simulation.world);
 
 	scene.add(new THREE.AmbientLight());
 

@@ -1,18 +1,19 @@
 import * as THREE from 'three';
 import type { Simulation } from '../simulation';
 import type RAPIER from '@dimforge/rapier3d-compat';
+import type { ThreeContext } from '#lib/engine/index.ts';
 
 export type TDIContainer = {
-	scene: THREE.Scene;
+	context: ThreeContext
 	simulation: Simulation;
 	world: RAPIER.World;
 };
 
 let DIContainer: TDIContainer;
 
-export async function initDI(scene: THREE.Scene, simulation: Simulation, world: RAPIER.World) {
+export async function initDI(context: ThreeContext, simulation: Simulation, world: RAPIER.World) {
 	DIContainer = {
-		scene,
+		context,
 		simulation,
 		world
 	};

@@ -3,7 +3,7 @@ import type { RigidBody } from '@dimforge/rapier3d-compat';
 import type { Aircraft } from './aircraft';
 import { findRotationBetweenVectors } from '../utils/findRotationBetweenVectors';
 import type { Vector3 } from '#lib/math/3d/types.ts';
-import type { AAircraft } from '../../ws/engine/AAircraft';
+import type { AAircraft } from '../../ws/engine/Aircraft/AAircraft';
 
 export type PlayerControllerData = {
 	desiredDirection: THREE.Vector3Like;

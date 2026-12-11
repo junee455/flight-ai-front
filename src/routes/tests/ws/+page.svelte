@@ -17,7 +17,7 @@
 		AAircraft,
 		type AAircraftReplicateData,
 		type InputAircraftEvent
-	} from './engine/AAircraft';
+	} from './engine/Aircraft/AAircraft';
 	import type { Vector3 } from '#lib/math/3d/types.ts';
 	import { initLevel } from './initLevel';
 	import type { PlayerControllerProxy, User } from './engine/types';

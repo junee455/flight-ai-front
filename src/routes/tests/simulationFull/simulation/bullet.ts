@@ -34,7 +34,7 @@ export class Bullet extends ARigidBody {
 
 		bodyDescription.mass = 10;
 
-		const { scene } = DI();
+		const { scene } = DI().context;
 
 		this.rootObject3D = spawnBullet();
 		scene.add(this.rootObject3D);

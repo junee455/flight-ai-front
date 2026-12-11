@@ -6,14 +6,15 @@ import {
 	replicateRigidBody,
 	type ReplicationDescriptor,
 	type RigidBodyReplicationDescriptor
-} from './AActor';
+} from '../AActor';
 import {
 	generateAirplaneNew,
 	generateAirplaneOld
-} from '../../simulationFull/graphics/generateAirplane';
-import { DI } from '../../simulationFull/DI';
-import { Bullet, spawnBullet } from '../../simulationFull/simulation/bullet';
-import type { UserID } from './types';
+} from '../../../simulationFull/graphics/generateAirplane';
+import { DI } from '../../../simulationFull/DI';
+import { Bullet, spawnBullet } from '../../../simulationFull/simulation/bullet';
+import type { UserID } from '../types';
+import { Smoke } from './smoke';
 
 export type InputAircraftEvent =
 	| {
@@ -54,6 +55,15 @@ export class AAircraft extends AActor<AAircraftReplicateData> {
 
 	replicationData?: AAircraftReplicateData;
 
+	smoke = new Smoke();
+
+	constructor() {
+		super();
+		const { scene } = DI().context;
+
+		scene.add(this.smoke.mesh);
+	}
+
 	updateColor(id: string) {
 		const randomHue = ((Number(id) * 2488) % 1337) / 1337;
 
@@ -86,7 +96,11 @@ export class AAircraft extends AActor<AAircraftReplicateData> {
 	}
 
 	override step(dt: number) {
+		this.smoke.step(dt);
+
 		this.shootTimer = Math.max(0, this.shootTimer - dt);
+
+		this.smoke.mesh.position.copy(this.object3D.position);
 
 		if (this.replicationData?.shooting) {
 			this.shoot();
