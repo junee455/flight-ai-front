@@ -3,7 +3,13 @@ import { ARigidBody } from './rigidBody';
 import { DI } from '../DI';
 import RAPIER from '@dimforge/rapier3d-compat';
 
-const bulletGeometry = new THREE.BoxGeometry(0.1, 0.1, 0.3);
+const RAD = Math.PI / 180;
+
+const bulletGeometry = new THREE.BoxGeometry(1, 1, 1);
+
+bulletGeometry.rotateY(45 * RAD);
+bulletGeometry.rotateX(45 * RAD);
+bulletGeometry.scale(...new THREE.Vector3(1, 1, 6).multiplyScalar(0.06).toArray());
 
 const bulletMaterial = new THREE.MeshBasicMaterial({
 	color: '#ffff00'
@@ -36,7 +42,14 @@ export class Bullet extends ARigidBody {
 
 		const { scene } = DI().context;
 
-		this.rootObject3D = spawnBullet();
+		this.rootObject3D = new THREE.Object3D();
+		const bulletMesh = spawnBullet();
+		this.rootObject3D.add(bulletMesh);
+
+		bulletMesh.rotateY(Math.random() * 0.2 - 0.1);
+		bulletMesh.rotateX(Math.random() * 0.2 - 0.1);
+		// bulletMesh.rotateZ(Math.random());
+
 		scene.add(this.rootObject3D);
 
 		bodyDescription.ccdEnabled = true;

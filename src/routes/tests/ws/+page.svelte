@@ -1,18 +1,9 @@
 <script lang="ts">
 	import * as THREE from 'three';
 
-	import { initThree } from '#lib/engine/init.ts';
 	import { onMount } from 'svelte';
-	import { generateQuadMesh } from '../levelGeneration/generateQuadMesh';
-	import { CameraRig } from '../simulationFull/utils/cameraRig';
-	import type {
-		ActorID,
-		AActor,
-		ReplicationDescriptor,
-		RigidBodyReplicationDescriptor
-	} from './engine/AActor';
+	import type { ActorID, AActor, RigidBodyReplicationDescriptor } from './engine/AActor';
 	import { ATestCube } from './engine/ATestCube';
-	import RAPIER from '@dimforge/rapier3d-compat';
 	import {
 		AAircraft,
 		type AAircraftReplicateData,
@@ -40,6 +31,8 @@
 
 	let canvasEl = $state<HTMLCanvasElement>();
 
+	let onCaptureMouse = $state<() => void>();
+
 	let userData = $state<{
 		id: string;
 		pwd: string;
@@ -53,6 +46,10 @@
 	let showHitMarker = $state(0);
 
 	let hitMarkerInterval = $state<ReturnType<typeof setInterval>>();
+
+	let showPauseMenu = $state(true);
+
+	let showHelp = $state(false);
 
 	async function respawn() {
 		await fetch('/api/respawn', {
@@ -134,12 +131,14 @@
 		counter++;
 	}
 
-	const captureMouse = (ev: PointerEvent) => {
+	const captureMouse = () => {
 		if (!canvasEl) {
 			return;
 		}
 
+		onCaptureMouse?.();
 		canvasEl.requestPointerLock();
+		showPauseMenu = false;
 	};
 
 	onMount(async () => {
@@ -148,6 +147,10 @@
 		}
 
 		const { context, cameraRig } = await initLevel(canvasEl);
+
+		onCaptureMouse = () => {
+			cameraRig.alwaysDrag = true;
+		};
 
 		const { camera, scene, canvas } = context;
 
@@ -201,13 +204,35 @@
 				keysDown = keysDown.filter((v) => v !== ev.code);
 			});
 
+			document.addEventListener('pointerlockchange', (ev) => {
+				console.log('Pointer lock change', ev);
+
+				if (document.pointerLockElement === null) {
+					showPauseMenu = true;
+					cameraRig.alwaysDrag = false;
+				}
+			});
+
 			window.addEventListener('keydown', (ev) => {
-				const codes = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'KeyR', 'KeyF', 'Space'];
+				const codes = [
+					'KeyW',
+					'KeyA',
+					'KeyS',
+					'KeyD',
+					'KeyQ',
+					'KeyE',
+					'KeyR',
+					'KeyF',
+					'KeyC',
+					'Space'
+				];
 
 				if (codes.includes(ev.code)) {
 					keysDown = Array.from(new Set([...keysDown, ev.code]));
 				}
 			});
+
+			let prevDesiredDirection = new THREE.Vector3(0, 0, 0);
 
 			setInterval(
 				() => {
@@ -215,10 +240,14 @@
 
 					const { simulation } = DI();
 
+					let shouldSteer = true;
+
+					if (keysDown.includes('KeyC')) {
+						shouldSteer = false;
+					}
+
 					const point = new THREE.Vector3(0, 0, 0);
 					point.unproject(camera);
-
-					// console.log(keysDown);
 
 					if (!aircraft.replicationData) {
 						return;
@@ -256,7 +285,11 @@
 
 					const to = unprojectPosition.clone().sub(planePosition).normalize();
 
-					planeDirectionController.desiredDirection = to;
+					if (shouldSteer) {
+						prevDesiredDirection = to;
+					}
+
+					planeDirectionController.desiredDirection = prevDesiredDirection;
 
 					let angles: Vector3 = [0, 0, 0];
 					let shoot = false;
@@ -281,6 +314,12 @@
 					}
 					if (keysDown.includes('KeyE')) {
 						angles[1] = -inputSensetivity;
+					}
+
+					if (!shouldSteer && aircraft.replicationData && angles.some((v) => v !== 0)) {
+						prevDesiredDirection = new THREE.Vector3(0, 0, -1).applyQuaternion(
+							aircraft.replicationData.rotation
+						);
 					}
 
 					if (keysDown.includes('KeyR')) {
@@ -420,14 +459,6 @@
 				console.log(e);
 			}
 		};
-
-		socket.onclose = () => {
-			console.log('Disconnected');
-		};
-
-		socket.onerror = (error) => {
-			console.error('WebSocket error:', error);
-		};
 	});
 </script>
 
@@ -444,8 +475,6 @@
 <div class="ui">
 	{#if planeStats}
 		<div class="planeStats">
-			<button style="pointer-events: all" onclick={respawn}>Respawn</button>
-
 			<br />
 			<br />
 			<br />
@@ -473,6 +502,49 @@
 			<div class="iiii"></div>
 		</div>
 	</div>
+
+	{#if showPauseMenu}
+		<div onclick={() => captureMouse()} class="pauseMenuContainer" role="button" tabindex="0">
+			<div class="pauseMenu" onclick={(ev) => ev.stopPropagation()}>
+				<h2>Pause</h2>
+				<button
+					onclick={() => {
+						captureMouse();
+					}}
+				>
+					Continue
+				</button>
+				<button onclick={respawn}>Respawn</button>
+				<button onclick={() => (showHelp = true)}>Help</button>
+			</div>
+
+			{#if showHelp}
+				<div onclick={(ev) => ev.stopPropagation()} class="helpMenu">
+					<h2>Help</h2>
+
+					<h4>Direction</h4>
+
+					<div>Mouse - aim</div>
+					<div>W - pitch up</div>
+					<div>S - pitch down</div>
+					<div>A - roll left</div>
+					<div>D - roll right</div>
+					<div>Q - rudder left</div>
+					<div>E - rudder right</div>
+					<div>W - pitch up</div>
+					<div>S - pitch down</div>
+
+					<button
+						onclick={() => {
+							showHelp = false;
+						}}
+					>
+						Close
+					</button>
+				</div>
+			{/if}
+		</div>
+	{/if}
 </div>
 
 <style lang="scss">
@@ -496,6 +568,59 @@
 		left: 0;
 
 		pointer-events: none;
+	}
+
+	.helpMenu {
+		h2,
+		h4 {
+			margin: 0;
+		}
+
+		padding: 16px;
+		position: absolute;
+		top: 200px;
+		left: 50%;
+		transform: translateX(-50%);
+
+		background-color: grey;
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+
+	.pauseMenuContainer {
+		position: absolute;
+		width: 100%;
+		height: 100%;
+		background-color: rgba(black, 0.5);
+		top: 0;
+		left: 0;
+
+		pointer-events: all;
+
+		.pauseMenu {
+			width: 200px;
+
+			h2 {
+				margin: 0;
+			}
+
+			position: absolute;
+			left: 32px;
+			bottom: 32px;
+			background-color: grey;
+
+			padding: 16px;
+
+			display: flex;
+			flex-direction: column;
+			gap: 8px;
+			align-items: stretch;
+
+			button {
+				font-size: 20px;
+			}
+		}
 	}
 
 	.flex {

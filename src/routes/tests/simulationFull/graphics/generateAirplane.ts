@@ -34,7 +34,10 @@ export function generateAirplaneOld(material: THREE.Material) {
 	[wingL, wingR, body, stabs, rudder, tail].forEach((b) => {
 		b.scale(0.2, 0.2, 0.2);
 
-		root.add(new THREE.Mesh(b, material));
+		const mesh = new THREE.Mesh(b, material);
+		mesh.castShadow = true;
+
+		root.add(mesh);
 	});
 
 	return root;

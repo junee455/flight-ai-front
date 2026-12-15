@@ -15,6 +15,7 @@ import { DI } from '../../../simulationFull/DI';
 import { Bullet, spawnBullet } from '../../../simulationFull/simulation/bullet';
 import type { UserID } from '../types';
 import { Smoke } from './smoke';
+import { AFlame } from './AFlame';
 
 export type InputAircraftEvent =
 	| {
@@ -57,11 +58,18 @@ export class AAircraft extends AActor<AAircraftReplicateData> {
 
 	smoke = new Smoke();
 
+	flame = new AFlame();
+
 	constructor() {
 		super();
 		const { scene } = DI().context;
 
-		scene.add(this.smoke.mesh);
+		scene.add(this.smoke.meshSmoke);
+		scene.add(this.smoke.meshFire);
+
+		this.object3D.add(this.flame.rootObject);
+
+		this.flame.rootObject.position.set(0, 0.1, -0.5);
 	}
 
 	updateColor(id: string) {
@@ -86,21 +94,31 @@ export class AAircraft extends AActor<AAircraftReplicateData> {
 		const bullet = new Bullet(
 			new THREE.Vector3()
 				.copy(this.replicationData.position)
-				.add(new THREE.Vector3(0, 0, -2).applyQuaternion(rotation)),
+				.add(new THREE.Vector3(0, 0, -1).applyQuaternion(rotation)),
 			rotation,
 			new THREE.Vector3().copy(this.replicationData.linearVelocity)
 			//
 		);
+
+		this.flame.ignite();
 
 		this.shootTimer = 1 / this.replicationData.shotsPerSecond;
 	}
 
 	override step(dt: number) {
 		this.smoke.step(dt);
+		this.flame.step(dt);
+
+		if (this.replicationData && this.replicationData.thrust > 0) {
+			this.smoke.shouldSpawn = true;
+		} else {
+			this.smoke.shouldSpawn = false;
+		}
 
 		this.shootTimer = Math.max(0, this.shootTimer - dt);
 
-		this.smoke.mesh.position.copy(this.object3D.position);
+		this.smoke.meshSmoke.position.copy(this.object3D.position);
+		this.smoke.meshFire.position.copy(this.object3D.position);
 
 		if (this.replicationData?.shooting) {
 			this.shoot();

@@ -23,6 +23,10 @@ export class CameraRig {
 
 	inputSensetivity = 0.003;
 
+	dragging = false;
+
+	alwaysDrag = false;
+
 	constructor(
 		camera: THREE.Camera,
 		scene: THREE.Scene,
@@ -37,6 +41,8 @@ export class CameraRig {
 			...options
 		};
 
+		this.alwaysDrag = _options.alwaysDrag || false;
+
 		if (options?.offset) {
 			this.offset = options.offset.clone();
 		}
@@ -46,40 +52,42 @@ export class CameraRig {
 
 		camera.position.copy(this.offset);
 
-		let dragging = false;
-
 		let draggingPos: Vector2 = [0, 0];
 
+		let perspectiveCamera = false;
+		let baseFov = 0;
+
+		if (camera instanceof THREE.PerspectiveCamera) {
+			perspectiveCamera = true;
+			baseFov = camera.fov;
+		}
+
 		domElement.addEventListener('mousedown', (ev) => {
+			console.log(ev.buttons);
+
 			if (ev.buttons & 2) {
-				dragging = true;
+				this.dragging = true;
 				draggingPos = [ev.clientX, ev.clientY];
-			}
 
-			if (ev.buttons & 4) {
-				console.log('middle');
-			}
-		});
-
-		window.addEventListener('keydown', (ev) => {
-			if (ev.altKey) {
-				dragging = true;
-			}
-		});
-
-		window.addEventListener('keyup', (ev) => {
-			if (!ev.altKey) {
-				dragging = false;
+				if (perspectiveCamera) {
+					(camera as THREE.PerspectiveCamera).fov = baseFov * 0.3;
+					(camera as THREE.PerspectiveCamera).updateProjectionMatrix();
+				}
 			}
 		});
 
 		domElement.addEventListener('mouseup', (ev) => {
 			if (!(ev.buttons & 2)) {
-				dragging = false;
+				this.dragging = false;
+
+				if (perspectiveCamera) {
+					(camera as THREE.PerspectiveCamera).fov = baseFov;
+					(camera as THREE.PerspectiveCamera).updateProjectionMatrix();
+				}
 			}
 		});
 		domElement.addEventListener('mousemove', (ev) => {
-			if (!(dragging || _options.alwaysDrag)) {
+			if (!(this.dragging || this.alwaysDrag)) {
 				return;
 			}
 

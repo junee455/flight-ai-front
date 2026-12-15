@@ -29,6 +29,8 @@
 
 	let sPlayerController = $state<PlayerControllerData>();
 
+	let showPauseMenu = $state(false);
+
 	onMount(async () => {
 		const context = initThree(canvas);
 
@@ -241,9 +243,12 @@
 		});
 	});
 
-	const captureMouse = (ev: PointerEvent) => {
-		canvas.requestPointerLock();
-		// canvas.setPointerCapture(ev.pointerId);
+	const captureMouse = async (ev: PointerEvent) => {
+		if (showPauseMenu) {
+			return;
+		}
+
+		await canvas.requestPointerLock();
 	};
 </script>
 
