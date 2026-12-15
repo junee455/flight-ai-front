@@ -18,6 +18,7 @@
 	import { PlaneDirectionController } from './playerController/planeDirectionController';
 	import { Bullet } from '../simulationFull/simulation/bullet';
 	import type { ServerTick } from './engine/gameEvents';
+	import HelpMenu from './HelpMenu.svelte';
 
 	let aimDirectionEl: HTMLDivElement;
 
@@ -519,29 +520,12 @@
 			</div>
 
 			{#if showHelp}
-				<div onclick={(ev) => ev.stopPropagation()} class="helpMenu">
-					<h2>Help</h2>
-
-					<h4>Direction</h4>
-
-					<div>Mouse - aim</div>
-					<div>W - pitch up</div>
-					<div>S - pitch down</div>
-					<div>A - roll left</div>
-					<div>D - roll right</div>
-					<div>Q - rudder left</div>
-					<div>E - rudder right</div>
-					<div>W - pitch up</div>
-					<div>S - pitch down</div>
-
-					<button
-						onclick={() => {
-							showHelp = false;
-						}}
-					>
-						Close
-					</button>
-				</div>
+				<HelpMenu
+					open={showHelp}
+					onClose={() => {
+						showHelp = false;
+					}}
+				/>
 			{/if}
 		</div>
 	{/if}
@@ -568,24 +552,6 @@
 		left: 0;
 
 		pointer-events: none;
-	}
-
-	.helpMenu {
-		h2,
-		h4 {
-			margin: 0;
-		}
-
-		padding: 16px;
-		position: absolute;
-		top: 200px;
-		left: 50%;
-		transform: translateX(-50%);
-
-		background-color: grey;
-		display: flex;
-		flex-direction: column;
-		gap: 8px;
 	}
 
 	.pauseMenuContainer {
