@@ -1,7 +1,7 @@
 <script lang="ts">
 	import * as THREE from 'three';
 
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import type { ActorID, AActor, RigidBodyReplicationDescriptor } from './engine/AActor';
 	import { ATestCube } from './engine/ATestCube';
 	import {
@@ -19,6 +19,9 @@
 	import { Bullet } from '../simulationFull/simulation/bullet';
 	import type { ServerTick } from './engine/gameEvents';
 	import HelpMenu from './HelpMenu.svelte';
+	import GameChat from '#lib/components/GameChat/GameChat.svelte';
+	import type { ChatStream, Message } from '#lib/components/GameChat/types.ts';
+	import PauseMenu from './PauseMenu.svelte';
 
 	let aimDirectionEl: HTMLDivElement;
 
@@ -34,10 +37,20 @@
 
 	let onCaptureMouse = $state<() => void>();
 
+	let chatFocused = $state(false);
+
 	let userData = $state<{
 		id: string;
 		pwd: string;
 	}>();
+
+	let messageSubscribers = $state<((next: Message) => void)[]>([]);
+
+	let messageStream = $state<ChatStream>({
+		subscribe: (subscriber) => {
+			messageSubscribers.push(subscriber);
+		}
+	});
 
 	let possessUserActor =
 		$state<(controllerProxy: PlayerControllerProxy, aircraft: AAircraft) => void>();
@@ -208,13 +221,17 @@
 			document.addEventListener('pointerlockchange', (ev) => {
 				console.log('Pointer lock change', ev);
 
-				if (document.pointerLockElement === null) {
+				if (document.pointerLockElement === null && !chatFocused) {
 					showPauseMenu = true;
 					cameraRig.alwaysDrag = false;
 				}
 			});
 
 			window.addEventListener('keydown', (ev) => {
+				if (chatFocused) {
+					return;
+				}
+
 				const codes = [
 					'KeyW',
 					'KeyA',
@@ -227,6 +244,12 @@
 					'KeyC',
 					'Space'
 				];
+
+				if (ev.code === 'Enter') {
+					console.log('focus chat');
+					chatFocused = true;
+					// document.exitPointerLock();
+				}
 
 				if (codes.includes(ev.code)) {
 					keysDown = Array.from(new Set([...keysDown, ev.code]));
@@ -381,6 +404,12 @@
 
 				lastTick = data.tick;
 
+				// @ts-ignore
+				if (data.channel === 'Chat') {
+					// @ts-ignore
+					messageSubscribers.forEach((s) => s(data.messages));
+				}
+
 				data.serverEvents.forEach((e) => {
 					if (e.tick < lastTick) {
 						return;
@@ -504,20 +533,36 @@
 		</div>
 	</div>
 
+	<GameChat
+		stream={messageStream}
+		focused={chatFocused}
+		onBlur={async () => {
+			setTimeout(() => {
+				canvasEl!.focus();
+				chatFocused = false;
+				captureMouse();
+			}, 0);
+		}}
+	/>
+
 	{#if showPauseMenu}
+		<!-- svelte-ignore a11y_click_events_have_key_events -->
 		<div onclick={() => captureMouse()} class="pauseMenuContainer" role="button" tabindex="0">
-			<div class="pauseMenu" onclick={(ev) => ev.stopPropagation()}>
-				<h2>Pause</h2>
-				<button
-					onclick={() => {
-						captureMouse();
-					}}
-				>
-					Continue
-				</button>
-				<button onclick={respawn}>Respawn</button>
-				<button onclick={() => (showHelp = true)}>Help</button>
-			</div>
+			<PauseMenu
+				onActionClick={(a) => {
+					switch (a) {
+						case 'Continue':
+							showPauseMenu = false;
+							return;
+						case 'Respawn':
+							respawn();
+							return;
+						case 'Help':
+							showHelp = true;
+							return;
+					}
+				}}
+			/>
 
 			{#if showHelp}
 				<HelpMenu
@@ -563,30 +608,6 @@
 		left: 0;
 
 		pointer-events: all;
-
-		.pauseMenu {
-			width: 200px;
-
-			h2 {
-				margin: 0;
-			}
-
-			position: absolute;
-			left: 32px;
-			bottom: 32px;
-			background-color: grey;
-
-			padding: 16px;
-
-			display: flex;
-			flex-direction: column;
-			gap: 8px;
-			align-items: stretch;
-
-			button {
-				font-size: 20px;
-			}
-		}
 	}
 
 	.flex {
